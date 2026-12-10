@@ -1,5 +1,5 @@
 import {
-  Activity,
+  Compass,
   Keyboard,
   LogIn,
   LogOut,
@@ -31,6 +31,7 @@ interface HeaderProps {
   onChangeLanguage?: (lang: AppLanguage) => void;
   onSpeakPage?: () => void;
   onOpenAccessibility?: () => void;
+  onStartTour?: () => void;
 }
 
 /**
@@ -49,6 +50,7 @@ export function Header({
   onChangeLanguage,
   onSpeakPage,
   onOpenAccessibility,
+  onStartTour,
 }: HeaderProps) {
   const { language: ctxLang, setLanguage: ctxSetLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -105,7 +107,7 @@ export function Header({
       <div className="header-inner">
         <div className="brand-block">
           <div className="brand-mark" aria-hidden="true">
-            <Activity size={16} />
+            <img src="/logo.svg" alt="" width="24" height="24" style={{ display: "block", borderRadius: 6 }} />
           </div>
           <div className="row-wrap">
             <h1 className="brand-title">SignalDesk AI</h1>
@@ -113,7 +115,7 @@ export function Header({
           </div>
         </div>
 
-        <div className="header-controls">
+        <div className="header-controls" data-tour="header-utilities">
           {healthError ? (
             <span className="badge badge-negative" role="status">
               <ShieldAlert size={12} aria-hidden="true" />
@@ -183,6 +185,19 @@ export function Header({
               </select>
             ) : null}
           </div>
+
+          {onStartTour ? (
+            <button
+              type="button"
+              data-testid="replay-tour-btn"
+              className="btn btn-sm"
+              aria-label={t.header.replayTourLabel}
+              onClick={onStartTour}
+            >
+              <Compass size={13} aria-hidden="true" />
+              <span>{t.header.takeTourBtn}</span>
+            </button>
+          ) : null}
 
           {onOpenAccessibility ? (
             <button type="button" className="btn btn-sm" onClick={onOpenAccessibility}>
