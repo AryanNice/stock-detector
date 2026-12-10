@@ -1,27 +1,21 @@
 """FastAPI application entrypoint for SignalDesk AI."""
 
 import logging
-import sys
 import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-# Ensure backend/ is importable when hosted as backend.app.main:app (e.g. Vercel serverless)
-_BACKEND_DIR = str(Path(__file__).resolve().parents[1])
-if _BACKEND_DIR not in sys.path:
-    sys.path.insert(0, _BACKEND_DIR)
+from alembic import command as alembic_command
+from alembic.config import Config as AlembicConfig
+from fastapi import FastAPI, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 
-from alembic import command as alembic_command  # noqa: E402
-from alembic.config import Config as AlembicConfig  # noqa: E402
-from fastapi import FastAPI, HTTPException, Request, status  # noqa: E402
-from fastapi.exceptions import RequestValidationError  # noqa: E402
-from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse  # noqa: E402
-from fastapi.staticfiles import StaticFiles  # noqa: E402
-from sqlalchemy import inspect, text  # noqa: E402
-
-from app.api.routes import (  # noqa: E402
+from app.api.routes import (
     audit_reliability,
     auth,
     claims,
@@ -31,11 +25,11 @@ from app.api.routes import (  # noqa: E402
     scenarios,
     signals_forecasts,
 )
-from app.core.config import get_settings  # noqa: E402
-from app.core.security import RedactingFilter  # noqa: E402
-from app.db.session import create_app_engine, engine, session_scope  # noqa: E402
-from app.schemas.api import ErrorDetail, ErrorResponse  # noqa: E402
-from app.services.market_data import seed_instruments_if_empty  # noqa: E402
+from app.core.config import get_settings
+from app.core.security import RedactingFilter
+from app.db.session import create_app_engine, engine, session_scope
+from app.schemas.api import ErrorDetail, ErrorResponse
+from app.services.market_data import seed_instruments_if_empty
 
 logging.basicConfig(level=logging.INFO)
 for _handler in logging.getLogger().handlers:
@@ -119,8 +113,6 @@ def _register_frontend_routes(app: FastAPI, *, prefix: str, app_name: str) -> No
                 "<p>Educational Indian stock research, verification, and paper-trading API is running.</p>"
                 "<p><a href='/docs'>Interactive API Docs (/docs)</a> · "
                 "<a href='/api/v1/health'>Health Check (/api/v1/health)</a></p>"
-                "<p style='font-size:13px;color:#94a3b8'>To host the React UI on Vercel, deploy a Vite project "
-                "with Root Directory set to <code>frontend</code> and <code>VITE_API_BASE_URL</code> set to this URL.</p>"
                 "</div></body></html>"
             )
         return JSONResponse(
@@ -163,7 +155,6 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_origin_regex=r"https://.*\.vercel\.app",
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
